@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <title>Panorama</title>
+    <meta name="description" content="View your iPhone panoramas edge to edge." />
+    <meta name="theme-color" content="#1a1513" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Panorama" />
+    <!-- Translucent so the viewer can run under the status bar; the home
+         screen pads with safe-area insets instead. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  </head>
+  <body>
+    <main id="home" class="home">
+      <div class="home__glow" aria-hidden="true"></div>
+
+      <header class="home__brand">
+        <span class="wordmark">Panorama</span>
+      </header>
+
+      <section class="hero">
+        <!-- The strip: a letterbox horizon, the shape of the thing this app is for. -->
+        <div class="strip" aria-hidden="true">
+          <svg viewBox="0 0 720 120" preserveAspectRatio="none" class="strip__sky">
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="oklch(0.42 0.09 30)" />
+                <stop offset="0.55" stop-color="oklch(0.78 0.12 45)" />
+                <stop offset="1" stop-color="oklch(0.90 0.07 70)" />
+              </linearGradient>
+            </defs>
+            <rect width="720" height="120" fill="url(#sky)" />
+          </svg>
+          <div class="strip__scene">
+            <svg viewBox="0 0 1440 120" preserveAspectRatio="none" class="strip__ridge">
+              <circle cx="1120" cy="62" r="22" fill="oklch(0.97 0.03 80)" />
+              <path
+                d="M0 120 L0 92 C60 88 90 74 140 76 C200 78 220 96 280 92 C330 89 350 70 400 66 C450 62 470 84 530 88 C590 92 620 70 680 68 C740 66 760 90 820 94 C880 98 900 82 960 78 C1010 75 1040 94 1100 96 C1160 98 1180 76 1240 74 C1300 72 1330 90 1380 92 C1410 93 1425 90 1440 92 L1440 120 Z"
+                fill="oklch(0.19 0.02 40)"
+              />
+            </svg>
+          </div>
+        </div>
+
+        <h1 class="hero__title">Your panoramas, <em>edge to edge.</em></h1>
+        <p class="hero__lede">
+          Photos shows them as a thin strip. Here they fill the whole screen — swipe to pan, or
+          switch on motion and turn around.
+        </p>
+
+        <label class="btn btn--primary btn--lg" for="picker">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 8h.01" />
+            <rect width="16" height="16" x="4" y="4" rx="3" />
+            <path d="m4 15 4-4a3 5 0 0 1 3 0l5 5" />
+            <path d="m14 14 1-1a3 5 0 0 1 3 0l2 2" />
+          </svg>
+          Choose panoramas
+        </label>
+        <input id="picker" type="file" accept="image/*" multiple hidden />
+
+        <p class="hint" id="install-hint" hidden>
+          For the full-screen version, add this page to your Home Screen from Safari's share menu.
+        </p>
+      </section>
+
+      <footer class="home__foot">
+        Photos are opened right here on your phone. Nothing is uploaded.
+      </footer>
+    </main>
+
+    <section id="viewer" class="viewer" hidden>
+      <div class="viewer__scroll" id="scroll">
+        <img id="pano" class="viewer__img" alt="" draggable="false" decoding="async" />
+      </div>
+
+      <div class="viewer__overlay" id="overlay">
+        <div class="viewer__top">
+          <button id="close" class="iconbtn" aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+          <span id="counter" class="counter"></span>
+          <button id="motion" class="iconbtn iconbtn--label" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z" />
+            </svg>
+            <span>Motion</span>
+          </button>
+        </div>
+
+        <div class="viewer__bottom">
+          <button id="prev" class="iconbtn" aria-label="Previous panorama">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+          </button>
+          <div class="minimap" id="minimap" aria-hidden="true">
+            <img id="minimap-img" alt="" draggable="false" />
+            <div id="minimap-win" class="minimap__win"></div>
+          </div>
+          <button id="next" class="iconbtn" aria-label="Next panorama">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="toast" class="toast" role="status" hidden></div>
+    </section>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

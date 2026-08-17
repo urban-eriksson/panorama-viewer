@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Solid background: required for maskable icons, and iOS flattens
+       transparency to black otherwise. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6b3a2c" />
+      <stop offset="0.55" stop-color="#f0a683" />
+      <stop offset="1" stop-color="#f7d3a8" />
+    </linearGradient>
+    <clipPath id="strip">
+      <rect x="56" y="196" width="400" height="120" rx="18" />
+    </clipPath>
+  </defs>
+  <rect width="512" height="512" fill="#1a1513" />
+  <g clip-path="url(#strip)">
+    <rect x="56" y="196" width="400" height="120" fill="url(#sky)" />
+    <circle cx="352" cy="256" r="20" fill="#fff4e0" />
+    <path d="M56 316 L56 290 C90 286 110 272 140 274 C175 276 190 292 225 288 C255 285 268 268 300 266 C332 264 344 284 380 288 C410 291 425 276 456 278 L456 316 Z" fill="#221a17" />
+  </g>
+</svg>

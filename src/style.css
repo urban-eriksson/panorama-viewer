@@ -1,0 +1,468 @@
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/geist";
+
+/*
+ * One hue. Peach is every control you act on and the light in the strip;
+ * everything else is warm charcoal and off-white so the photos own the colour.
+ */
+:root {
+  --bg: oklch(0.17 0.012 45);
+  --bg-raised: oklch(0.22 0.014 45);
+  --fg: oklch(0.95 0.012 60);
+  --fg-muted: oklch(0.7 0.022 55);
+  --line: oklch(1 0 0 / 10%);
+
+  --peach: oklch(0.8 0.11 45);
+  /* Darker peach under the primary fill: the physical edge a button sits on. */
+  --peach-edge: oklch(0.6 0.12 38);
+  --peach-ink: oklch(0.24 0.045 38);
+  --peach-glow: oklch(0.8 0.11 45 / 0.28);
+  --ring: oklch(0.8 0.11 45 / 0.55);
+
+  --radius: 0.75rem;
+  --font-heading: "Bricolage Grotesque Variable", "Avenir Next", system-ui, sans-serif;
+  --font-body: "Geist Variable", system-ui, -apple-system, sans-serif;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+  /* Phone-first and very little text, so one step up from the browser default. */
+  font-size: 17px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+svg {
+  display: block;
+}
+
+/* ---------- Home ---------- */
+
+.home {
+  position: relative;
+  min-height: 100dvh;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: calc(var(--safe-top) + 1rem) calc(var(--safe-right) + 1.5rem)
+    calc(var(--safe-bottom) + 1.5rem) calc(var(--safe-left) + 1.5rem);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.home__glow {
+  position: absolute;
+  top: -8rem;
+  right: -20%;
+  width: 26rem;
+  height: 26rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--peach-glow), transparent);
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+.home__brand {
+  position: relative;
+  height: 3.5rem;
+  display: flex;
+  align-items: center;
+}
+
+.wordmark {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+}
+
+.hero {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 2rem;
+}
+
+.strip {
+  position: relative;
+  height: clamp(4.5rem, 16vw, 6rem);
+  border-radius: calc(var(--radius) * 0.6);
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 24px 48px -24px oklch(0.8 0.11 45 / 0.45);
+}
+
+.strip__sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The scene is twice as wide as the strip and drifts slowly, like a pano being panned. */
+.strip__scene {
+  position: absolute;
+  inset: 0;
+  width: 200%;
+  animation: drift 28s ease-in-out infinite alternate;
+}
+
+.strip__ridge {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.hero__title {
+  margin: 2rem 0 0;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: clamp(2rem, 9vw, 2.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.hero__title em {
+  font-style: normal;
+  color: var(--peach);
+}
+
+.hero__lede {
+  margin: 1rem 0 0;
+  max-width: 28rem;
+  color: var(--fg-muted);
+  text-wrap: pretty;
+}
+
+.hero .btn {
+  margin-top: 2rem;
+  align-self: flex-start;
+}
+
+.hint {
+  margin: 1.25rem 0 0;
+  font-size: 0.875rem;
+  color: var(--fg-muted);
+  max-width: 26rem;
+}
+
+.home__foot {
+  position: relative;
+  font-size: 0.8rem;
+  color: var(--fg-muted);
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- Buttons ---------- */
+
+/*
+ * Filled buttons sit on a solid darker edge and drop onto it when pressed, so
+ * a tap reads as a physical press. translate-y and the edge shadow always
+ * change together.
+ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 3rem;
+  padding: 0 1.25rem 0 1.1rem;
+  border: 0;
+  border-radius: var(--radius);
+  font-weight: 500;
+  font-size: 1rem;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    transform 75ms,
+    box-shadow 75ms,
+    filter 75ms;
+  outline: none;
+}
+
+.btn svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.btn--primary {
+  color: var(--peach-ink);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--peach), white 14%),
+    var(--peach) 65%
+  );
+  box-shadow:
+    0 2px 0 0 var(--peach-edge),
+    0 8px 20px -8px oklch(0.8 0.11 45 / 0.6);
+}
+
+.btn--primary:hover {
+  filter: brightness(1.04);
+}
+
+.btn--primary:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 0 var(--peach-edge);
+  filter: none;
+}
+
+.btn:focus-visible {
+  box-shadow:
+    0 2px 0 0 var(--peach-edge),
+    0 0 0 3px var(--ring);
+}
+
+/* ---------- Viewer ---------- */
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  color: var(--fg);
+  /* iOS reports the same event for pinch and pan; keep the pano flat. */
+  touch-action: pan-x;
+}
+
+.viewer__scroll {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.viewer__scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.viewer__img {
+  display: block;
+  /* Auto margins centre a picture narrower than the screen without clipping a wider one. */
+  margin: auto;
+  height: 100dvh;
+  width: auto;
+  max-width: none;
+  flex: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.viewer__overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--safe-top) + 0.75rem) calc(var(--safe-right) + 0.75rem)
+    calc(var(--safe-bottom) + 0.75rem) calc(var(--safe-left) + 0.75rem);
+  opacity: 1;
+  transition: opacity 200ms ease;
+}
+
+.viewer__overlay.is-hidden {
+  opacity: 0;
+}
+
+.viewer__overlay > * {
+  pointer-events: auto;
+}
+
+.viewer__overlay.is-hidden > * {
+  pointer-events: none;
+}
+
+.viewer__top,
+.viewer__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.counter {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.95rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: oklch(0 0 0 / 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Translucent pills that read on any photo; peach only when a mode is on. */
+.iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0 0.6rem;
+  border: 1px solid oklch(1 0 0 / 0.14);
+  border-radius: 999px;
+  background: oklch(0 0 0 / 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition:
+    background 120ms,
+    color 120ms,
+    transform 75ms;
+  outline: none;
+}
+
+.iconbtn svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.iconbtn--label {
+  padding: 0 0.9rem 0 0.7rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.iconbtn:active {
+  transform: scale(0.96);
+}
+
+.iconbtn:focus-visible {
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.iconbtn[aria-pressed="true"] {
+  background: var(--peach);
+  border-color: transparent;
+  color: var(--peach-ink);
+}
+
+.iconbtn:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* The strip again, now doing a job: the whole pano, with a peach window on the visible part. */
+.minimap {
+  position: relative;
+  flex: 0 1 auto;
+  height: 2.5rem;
+  max-width: min(60vw, 20rem);
+  border-radius: 6px;
+  overflow: hidden;
+  background: oklch(0 0 0 / 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 0 0 1px oklch(1 0 0 / 0.14);
+}
+
+.minimap img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: cover;
+  opacity: 0.85;
+}
+
+.minimap__win {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 20%;
+  border: 2px solid var(--peach);
+  border-radius: 4px;
+  box-shadow: 0 0 0 100vmax oklch(0 0 0 / 0.35);
+  will-change: transform, width;
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--safe-bottom) + 4.5rem);
+  transform: translateX(-50%);
+  max-width: min(90vw, 24rem);
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius);
+  background: oklch(0.22 0.014 45 / 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 0.9rem;
+  text-align: center;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strip__scene {
+    animation: none;
+  }
+  .btn,
+  .iconbtn,
+  .viewer__overlay {
+    transition: none;
+  }
+}
