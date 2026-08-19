@@ -11,8 +11,13 @@ const DEGREES_PER_HEIGHT = 55;
 /** Low-pass factor for motion mode; higher is snappier, lower is calmer. */
 const MOTION_SMOOTHING = 0.22;
 
-/** Pinch/double-tap zoom limits, as multiples of the fit-to-height size. */
-const MAX_ZOOM = 4;
+/**
+ * Pinch/double-tap zoom limits. MAX_ZOOM is a multiple of the fit-to-height
+ * size; MAX_UPSCALE caps how many CSS px one photo pixel may grow to, so a
+ * low-res picture can't be blown up into mush indefinitely.
+ */
+const MAX_ZOOM = 12;
+const MAX_UPSCALE = 4;
 const DOUBLE_TAP_ZOOM = 2.5;
 const DOUBLE_TAP_MS = 300;
 
@@ -249,7 +254,8 @@ export class Viewer {
 
   private maxHeight() {
     const fit = this.fitHeight();
-    return Math.max(fit, Math.min(fit * MAX_ZOOM, this.img.naturalHeight || fit * MAX_ZOOM));
+    const native = this.img.naturalHeight * MAX_UPSCALE || fit * MAX_ZOOM;
+    return Math.max(fit, Math.min(fit * MAX_ZOOM, native));
   }
 
   /**
