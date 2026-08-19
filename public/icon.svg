@@ -1,20 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Solid background: required for maskable icons, and iOS flattens
-       transparency to black otherwise. -->
+  <!-- Full-bleed: iOS rounds the corners itself, and a solid sky is what
+       maskable icons need. Dusk blue at the top, sunset peach at the horizon,
+       black ridge below. -->
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#6b3a2c" />
-      <stop offset="0.55" stop-color="#f0a683" />
-      <stop offset="1" stop-color="#f7d3a8" />
+      <stop offset="0" stop-color="#26315c" />
+      <stop offset="0.3" stop-color="#4b4272" />
+      <stop offset="0.52" stop-color="#b8637a" />
+      <stop offset="0.68" stop-color="#f0a683" />
+      <stop offset="0.8" stop-color="#f8d3a6" />
     </linearGradient>
-    <clipPath id="strip">
-      <rect x="56" y="196" width="400" height="120" rx="18" />
-    </clipPath>
   </defs>
-  <rect width="512" height="512" fill="#1a1513" />
-  <g clip-path="url(#strip)">
-    <rect x="56" y="196" width="400" height="120" fill="url(#sky)" />
-    <circle cx="352" cy="256" r="20" fill="#fff4e0" />
-    <path d="M56 316 L56 290 C90 286 110 272 140 274 C175 276 190 292 225 288 C255 285 268 268 300 266 C332 264 344 284 380 288 C410 291 425 276 456 278 L456 316 Z" fill="#221a17" />
-  </g>
+  <rect width="512" height="512" fill="url(#sky)" />
+  <circle cx="352" cy="382" r="34" fill="#fff4e0" />
+  <path
+    d="M0 512 L0 420 C60 412 100 384 150 388 C210 393 240 424 300 416 C350 409 372 380 420 376 C460 373 485 392 512 396 L512 512 Z"
+    fill="#16110f"
+  />
+  <path
+    d="M0 512 L0 460 C70 452 130 470 200 466 C270 462 330 440 400 448 C450 454 480 470 512 468 L512 512 Z"
+    fill="#0d0a09"
+  />
 </svg>
