@@ -13,8 +13,8 @@ Everything runs on the phone. Photos are opened locally and never uploaded.
 
 - Pick one or more panoramas from Photos (the native picker; there is no way for a web
   app to browse the library itself).
-- Each opens at full screen height. Swipe to pan, tap to hide the controls, use the arrows
-  to move between pictures.
+- Each opens at full screen height. Swipe to pan, pinch or double-tap to zoom, tap to hide
+  the controls, use the arrows to move between pictures.
 - **Motion** maps the phone's real heading to the picture, so you pan by turning around.
   iOS asks for orientation access the first time. Dragging while motion is on nudges the
   anchor rather than fighting the sensor.

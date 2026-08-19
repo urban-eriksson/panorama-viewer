@@ -11,6 +11,11 @@ const DEGREES_PER_HEIGHT = 55;
 /** Low-pass factor for motion mode; higher is snappier, lower is calmer. */
 const MOTION_SMOOTHING = 0.22;
 
+/** Pinch/double-tap zoom limits, as multiples of the fit-to-height size. */
+const MAX_ZOOM = 4;
+const DOUBLE_TAP_ZOOM = 2.5;
+const DOUBLE_TAP_MS = 300;
+
 function $<T extends Element>(id: string): T {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Missing #${id}`);
@@ -47,6 +52,11 @@ export class Viewer {
   private touching = false;
   private raf = 0;
 
+  private pinch: { dist0: number; h0: number; rx: number; ry: number } | null = null;
+  private lastTap: { t: number; x: number; y: number } | null = null;
+  private tapTimer = 0;
+  private zoomAnim = 0;
+
   private onClose: () => void;
 
   constructor(onClose: () => void) {
@@ -56,12 +66,14 @@ export class Viewer {
     this.prevBtn.addEventListener("click", () => this.show(this.index - 1));
     this.nextBtn.addEventListener("click", () => this.show(this.index + 1));
     this.motionBtn.addEventListener("click", () => void this.toggleMotion());
-    this.scroll.addEventListener("click", () => this.overlay.classList.toggle("is-hidden"));
+    this.scroll.addEventListener("click", (e) => this.onTap(e.clientX, e.clientY));
 
     this.scroll.addEventListener("scroll", () => this.onScroll(), { passive: true });
-    this.scroll.addEventListener("touchstart", () => (this.touching = true), { passive: true });
-    this.scroll.addEventListener("touchend", () => this.onTouchEnd(), { passive: true });
-    this.scroll.addEventListener("touchcancel", () => this.onTouchEnd(), { passive: true });
+    this.scroll.addEventListener("touchstart", (e) => this.onTouchStart(e), { passive: true });
+    this.scroll.addEventListener("touchend", (e) => this.onTouchEnd(e), { passive: true });
+    this.scroll.addEventListener("touchcancel", (e) => this.onTouchEnd(e), { passive: true });
+    // Safari's own pinch handling; belt and braces alongside user-scalable=no.
+    this.scroll.addEventListener("gesturestart", (e) => e.preventDefault());
 
     this.img.addEventListener("load", () => this.onImageLoad());
     this.img.addEventListener("error", () =>
@@ -116,6 +128,7 @@ export class Viewer {
     const file = this.files[i]!;
     this.releaseUrl();
     this.url = URL.createObjectURL(file);
+    this.img.style.height = "";
     this.img.src = this.url;
     this.minimapImg.src = this.url;
 
@@ -166,8 +179,117 @@ export class Viewer {
     }
   }
 
-  private onTouchEnd() {
-    this.touching = false;
+  // ----- touch: tap, double tap, pinch -----
+
+  private onTap(x: number, y: number) {
+    const now = performance.now();
+    const last = this.lastTap;
+    if (last && now - last.t < DOUBLE_TAP_MS && Math.hypot(x - last.x, y - last.y) < 40) {
+      clearTimeout(this.tapTimer);
+      this.lastTap = null;
+      this.toggleZoomAt(x, y);
+      return;
+    }
+    this.lastTap = { t: now, x, y };
+    clearTimeout(this.tapTimer);
+    // Wait long enough to know it wasn't the first half of a double tap.
+    this.tapTimer = window.setTimeout(() => {
+      this.overlay.classList.toggle("is-hidden");
+    }, DOUBLE_TAP_MS);
+  }
+
+  private onTouchStart(e: TouchEvent) {
+    this.touching = true;
+    if (e.touches.length !== 2) return;
+    const [a, b] = [e.touches[0]!, e.touches[1]!];
+    const rect = this.img.getBoundingClientRect();
+    const midX = (a.clientX + b.clientX) / 2;
+    const midY = (a.clientY + b.clientY) / 2;
+    this.pinch = {
+      dist0: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+      h0: rect.height,
+      rx: (midX - rect.left) / rect.width,
+      ry: (midY - rect.top) / rect.height,
+    };
+    cancelAnimationFrame(this.zoomAnim);
+    // Non-passive, and only for the duration of the pinch so one-finger
+    // scrolling never waits on us. A two-finger move is ours, not the browser's.
+    this.scroll.addEventListener("touchmove", this.onPinchMove, { passive: false });
+  }
+
+  private onPinchMove = (e: TouchEvent) => this.onTouchMove(e);
+
+  private onTouchMove(e: TouchEvent) {
+    if (!this.pinch || e.touches.length !== 2) return;
+    e.preventDefault();
+    const [a, b] = [e.touches[0]!, e.touches[1]!];
+    const dist = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    const midX = (a.clientX + b.clientX) / 2;
+    const midY = (a.clientY + b.clientY) / 2;
+    this.setZoom(
+      this.pinch.h0 * (dist / this.pinch.dist0),
+      this.pinch.rx,
+      this.pinch.ry,
+      midX,
+      midY,
+    );
+  }
+
+  private onTouchEnd(e: TouchEvent) {
+    if (e.touches.length < 2 && this.pinch) {
+      this.pinch = null;
+      this.scroll.removeEventListener("touchmove", this.onPinchMove);
+    }
+    if (e.touches.length === 0) this.touching = false;
+  }
+
+  private fitHeight() {
+    return this.scroll.clientHeight;
+  }
+
+  private maxHeight() {
+    const fit = this.fitHeight();
+    return Math.max(fit, Math.min(fit * MAX_ZOOM, this.img.naturalHeight || fit * MAX_ZOOM));
+  }
+
+  /**
+   * Resize the picture to `height` CSS px, keeping image point (rx, ry) — as
+   * fractions of its size — under viewport point (vx, vy).
+   */
+  private setZoom(height: number, rx: number, ry: number, vx: number, vy: number) {
+    const fit = this.fitHeight();
+    const h = Math.min(this.maxHeight(), Math.max(fit, height));
+    this.img.style.height = h <= fit + 0.5 ? "" : `${h}px`;
+    const box = this.scroll.getBoundingClientRect();
+    // Reading offsetWidth forces layout so the new size is in effect.
+    const w = this.img.offsetWidth;
+    const hh = this.img.offsetHeight;
+    this.scroll.scrollLeft = this.img.offsetLeft + rx * w - (vx - box.left);
+    this.scroll.scrollTop = this.img.offsetTop + ry * hh - (vy - box.top);
+    // The horizontal anchor moved with the picture; motion continues from here.
+    this.currentScroll = this.targetScroll = this.baseScroll = this.scroll.scrollLeft;
+    this.lastWritten = this.scroll.scrollLeft;
+    this.refHeading = null;
+    this.updateMinimap();
+  }
+
+  private toggleZoomAt(vx: number, vy: number) {
+    const rect = this.img.getBoundingClientRect();
+    const rx = (vx - rect.left) / rect.width;
+    const ry = (vy - rect.top) / rect.height;
+    const fit = this.fitHeight();
+    const from = rect.height;
+    const to = from > fit + 0.5 ? fit : Math.min(this.maxHeight(), fit * DOUBLE_TAP_ZOOM);
+    const start = performance.now();
+    const duration = 180;
+    cancelAnimationFrame(this.zoomAnim);
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - (1 - t) * (1 - t);
+      this.setZoom(from + (to - from) * eased, rx, ry, vx, vy);
+      if (t < 1) this.zoomAnim = requestAnimationFrame(step);
+    };
+    this.zoomAnim = requestAnimationFrame(step);
   }
 
   private minimapRaf = 0;
@@ -229,7 +351,8 @@ export class Viewer {
       this.baseScroll = this.scroll.scrollLeft;
       return;
     }
-    const pxPerDeg = this.scroll.clientHeight / DEGREES_PER_HEIGHT;
+    // Scales with zoom so a turn still covers the same slice of the picture.
+    const pxPerDeg = this.img.offsetHeight / DEGREES_PER_HEIGHT;
     const max = this.scroll.scrollWidth - this.scroll.clientWidth;
     const target = this.baseScroll + wrapDelta(h, this.refHeading) * pxPerDeg;
     this.targetScroll = Math.min(max, Math.max(0, target));
